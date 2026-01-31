@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMANO - Culinaria de Autor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-light: #e2c275;
+            --gold-medium: #af8d2b;
+            --gold-dark: #866a1e;
+            --gold-gradient: linear-gradient(135deg, #af8d2b 0%, #e2c275 50%, #af8d2b 100%);
+            --bg-black: #050505;
+            --text-white: #ffffff;
+        }
+
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg-black); color: var(--text-white); margin: 0; padding: 20px 15px; }
+        .container { max-width: 500px; margin: 0 auto; padding-bottom: 160px; }
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { font-family: 'Playfair Display', serif; font-size: 3rem; letter-spacing: 6px; margin: 0; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+        .tagline { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 4px; color: var(--gold-medium); margin-top: 10px; }
+        
+        .section-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.4rem; color: var(--gold-light); margin: 30px 0 20px; display: flex; align-items: center; }
+        .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, var(--gold-dark), transparent); margin-left: 15px; }
+        
+        .option-group { display: grid; gap: 15px; }
+
+        .card-with-image {
+            background-size: cover; background-position: center; min-height: 160px;
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 15px;
+            border: 1px solid #1a1a1a; position: relative; cursor: pointer; transition: 0.3s;
+        }
+        .card-with-image::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 80%; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%); z-index: 1; }
+        .card-with-image strong, .card-with-image .price-label, .card-with-image .note { position: relative; z-index: 2; text-shadow: 0 2px 4px #000; }
+        .card-with-image strong { font-size: 1rem; letter-spacing: 1px; display: flex; align-items: center; }
+        .note { font-size: 0.75rem; color: #ccc; font-weight: 200; margin-bottom: 4px; }
+        .badge { font-size: 0.55rem; color: var(--gold-light); border: 1px solid var(--gold-dark); padding: 1px 5px; margin-left: 8px; text-transform: uppercase; }
+        .price-label { color: var(--gold-light); font-weight: 400; font-size: 0.9rem; }
+
+        .term-group { display: flex; justify-content: space-between; gap: 10px; }
+        .term-card {
+            flex: 1; border: 1px solid #1a1a1a; padding: 12px 5px; text-align: center;
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;
+            color: #888; cursor: pointer; transition: 0.3s;
+        }
+        .term-card.selected { border-color: var(--gold-light); color: var(--gold-light); background: rgba(175, 141, 43, 0.1); }
+
+        .card-with-image.selected { border-color: var(--gold-light); box-shadow: 0 0 15px rgba(175, 141, 43, 0.3); }
+        .card-with-image.selected::before { content: "✓"; position: absolute; top: 10px; right: 10px; background: var(--gold-gradient); color: #000; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; z-index: 3; font-weight: bold; }
+
+        .basket-summary { background: #111; border: 1px solid var(--gold-dark); padding: 15px; margin-top: 15px; border-radius: 4px; }
+        .basket-item { font-size: 0.8rem; border-bottom: 1px solid #222; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+        
+        .btn-add { background: transparent; border: 1px solid var(--gold-light); color: var(--gold-light); width: 100%; padding: 15px; margin-top: 25px; text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-add:hover { background: var(--gold-light); color: #000; }
+
+        .btn-clear { background: transparent; border: none; color: #ff4d4d; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; margin-top: 10px; text-decoration: underline; opacity: 0.7; }
+
+        .btn-container { position: fixed; bottom: 0; left: 0; width: 100%; padding: 20px; background: rgba(5,5,5,0.95); backdrop-filter: blur(10px); z-index: 10; text-align: center; }
+        #whatsapp-btn { display: block; width: 100%; max-width: 460px; margin: 0 auto; padding: 18px; background: var(--gold-gradient); color: #000; text-decoration: none; text-transform: uppercase; letter-spacing: 2px; font-size: 0.85rem; font-weight: bold; }
+        .total-display { color: var(--gold-light); font-size: 1.1rem; margin-bottom: 10px; letter-spacing: 1px; font-weight: bold; }
+        .payment-note { font-size: 0.6rem; color: #888; margin-top: 8px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header><h1>AMANO</h1><p class="tagline">Culinaria de Autor</p></header>
+
+    <div class="section-title">El Corte</div>
+    <div class="option-group" id="proteina">
+        <div class="card-with-image" onclick="selectSingle('proteina', this, 'Arrachera + Chistorra', 130)" style="background-image: url('ARRACHERA.png');">
+            <strong>Arrachera <span class="badge">Con Chistorra</span></strong>
+            <span class="note">Corte premium marinado a las brasas.</span>
+            <span class="price-label">$130 MXN</span>
+        </div>
+        <div class="card-with-image" onclick="selectSingle('proteina', this, 'Rib Eye + Chistorra', 150)" style="background-image: url('RIBEYE.png');">
+            <strong>Rib Eye <span class="badge">Con Chistorra</span></strong>
+            <span class="note">Máxima jugosidad y potencia de sabor.</span>
+            <span class="price-label">$150 MXN</span>
+        </div>
+        <div class="card-with-image" onclick="selectSingle('proteina', this, 'Picaña + Chistorra', 150)" style="background-image: url('PICAÑA.png');">
+            <strong>Picaña de Res <span class="badge">Con Chistorra</span></strong>
+            <span class="note">Textura premium con capa de grasa dorada.</span>
+            <span class="price-label">$150 MXN</span>
+        </div>
+    </div>
+
+    <div class="section-title">Término Deseado</div>
+    <div class="term-group" id="termino">
+        <div class="term-card" onclick="selectTerm(this, 'Medio')">Medio</div>
+        <div class="term-card" onclick="selectTerm(this, '3/4')">3/4</div>
+        <div class="term-card" onclick="selectTerm(this, 'Bien Cocido')">Bien Cocido</div>
+    </div>
+
+    <div class="section-title">Acompañamientos (Elige 2)</div>
+    <div class="option-group" id="complementos">
+        <div class="card-with-image" onclick="selectMultiple(this, 'Puré de Papa')" style="background-image: url('PURE.png');"><strong>Puré de Papa</strong><span class="note">Mantequilla de ajo artesanal.</span></div>
+        <div class="card-with-image" onclick="selectMultiple(this, 'Elote Amarillo')" style="background-image: url('ELOTE.png');"><strong>Elote Amarillo</strong><span class="note">Toque de la casa a fuego lento.</span></div>
+        <div class="card-with-image" onclick="selectMultiple(this, 'Pan de Ajo')" style="background-image: url('PAN.png');"><strong>Pan de Ajo</strong><span class="note">Crujiente, aromático y recién horneado.</span></div>
+    </div>
+
+    <div class="section-title">Extras (Opcional)</div>
+    <div class="option-group" id="extra">
+        <div class="card-with-image" onclick="selectSingle('extra', this, 'Papas a la Francesa', 35)" style="background-image: url('PAPAS.png');"><strong>Papas a la Francesa</strong><span class="note">$35 MXN | Corte grueso sazonado.</span></div>
+        <div class="card-with-image" onclick="selectSingle('extra', this, 'Aros de Cebolla', 40)" style="background-image: url('AROSCEBOLLA.png');"><strong>Aros de Cebolla</strong><span class="note">$40 MXN | Empanizado artesanal.</span></div>
+    </div>
+
+    <button class="btn-add" onclick="addToBasket()">+ Agregar al pedido</button>
+
+    <div id="basket-container" style="display:none;">
+        <div class="section-title">Tu Pedido Actual</div>
+        <div class="basket-summary" id="basket-list"></div>
+        <button class="btn-clear" onclick="clearBasket()">✖ Limpiar todo el pedido</button>
+    </div>
+
+    <div class="btn-container">
+        <div class="total-display" id="total-view">TOTAL: $0.00 MXN</div>
+        <a href="#" id="whatsapp-btn" onclick="sendOrder()">Solicitar Experiencia</a>
+        <div class="payment-note">Confirmar transferencia para iniciar el fuego</div>
+    </div>
+</div>
+
+<script>
+    let seleccionActual = { corte: "", cortePrecio: 0, termino: "", complementos: [], extra: "", extraPrecio: 0 };
+    let canasta = [];
+    let granTotal = 0;
+
+    function selectSingle(tipo, element, nombre, precio) {
+        if (tipo === 'extra' && seleccionActual.extra === nombre) {
+            element.classList.remove('selected');
+            seleccionActual.extra = ""; seleccionActual.extraPrecio = 0; return;
+        }
+        document.querySelectorAll(`#${tipo} .card-with-image`).forEach(c => c.classList.remove('selected'));
+        element.classList.add('selected');
+        if(tipo === 'proteina') { seleccionActual.corte = nombre; seleccionActual.cortePrecio = precio; }
+        else { seleccionActual.extra = nombre; seleccionActual.extraPrecio = precio; }
+    }
+
+    function selectTerm(element, val) {
+        document.querySelectorAll(`.term-card`).forEach(c => c.classList.remove('selected'));
+        element.classList.add('selected');
+        seleccionActual.termino = val;
+    }
+
+    function selectMultiple(element, nombre) {
+        if (seleccionActual.complementos.includes(nombre)) {
+            seleccionActual.complementos = seleccionActual.complementos.filter(i => i !== nombre);
+            element.classList.remove('selected');
+        } else if (seleccionActual.complementos.length < 2) {
+            seleccionActual.complementos.push(nombre);
+            element.classList.add('selected');
+        } else { alert("Selecciona solo 2 acompañamientos."); }
+    }
+
+    function addToBasket() {
+        // CASO 1: Es un extra individual (No tiene corte seleccionado)
+        if (!seleccionActual.corte && seleccionActual.extra) {
+            canasta.push({ 
+                tipo: 'extra_solo', 
+                nombre: seleccionActual.extra, 
+                precio: seleccionActual.extraPrecio 
+            });
+            renderBasket(); resetSelection(); return;
+        }
+
+        // CASO 2: Es un platillo completo
+        if (seleccionActual.corte) {
+            if (!seleccionActual.termino || seleccionActual.complementos.length < 2) {
+                alert("Para un platillo completo, selecciona Término y 2 Acompañamientos."); return;
+            }
+            canasta.push({
+                tipo: 'platillo',
+                ...seleccionActual,
+                complementos: [...seleccionActual.complementos]
+            });
+            renderBasket(); resetSelection(); return;
+        }
+
+        alert("Por favor, selecciona algo para agregar.");
+    }
+
+    function renderBasket() {
+        const container = document.getElementById('basket-container');
+        const list = document.getElementById('basket-list');
+        if (canasta.length === 0) { container.style.display = 'none'; granTotal = 0; }
+        else {
+            container.style.display = 'block'; list.innerHTML = ""; granTotal = 0;
+            canasta.forEach((item) => {
+                if (item.tipo === 'platillo') {
+                    const totalP = item.cortePrecio + item.extraPrecio;
+                    granTotal += totalP;
+                    const eTxt = item.extra ? ` + ${item.extra}` : "";
+                    list.innerHTML += `<div class="basket-item"><span>${item.corte} (${item.termino})${eTxt}</span><strong>$${totalP}</strong></div>`;
+                } else {
+                    granTotal += item.precio;
+                    list.innerHTML += `<div class="basket-item"><span>EXTRA: ${item.nombre}</span><strong>$${item.precio}</strong></div>`;
+                }
+            });
+        }
+        document.getElementById('total-view').innerText = `TOTAL: $${granTotal}.00 MXN`;
+    }
+
+    function clearBasket() { if(confirm("¿Borrar pedido?")) { canasta = []; renderBasket(); resetSelection(); } }
+
+    function resetSelection() {
+        seleccionActual = { corte: "", cortePrecio: 0, termino: "", complementos: [], extra: "", extraPrecio: 0 };
+        document.querySelectorAll('.card-with-image, .term-card').forEach(c => c.classList.remove('selected'));
+    }
+
+    function sendOrder() {
+        if (canasta.length === 0) { alert("Agrega algo al pedido."); return; }
+        let txt = `🔱 *AMANO | Solicitud de Experiencia*\n\n`;
+        canasta.forEach((item, i) => {
+            if (item.tipo === 'platillo') {
+                txt += `*PLATILLO ${i+1}:*\n• ${item.corte} (${item.termino})\n• Guarniciones: ${item.complementos.join(', ')}\n`;
+                if (item.extra) txt += `• Extra: ${item.extra} ($${item.extraPrecio} MXN)\n`;
+            } else {
+                txt += `*EXTRA INDIVIDUAL:* ${item.nombre} ($${item.precio} MXN)\n`;
+            }
+            txt += `\n`;
+        });
+        txt += `*TOTAL A PAGAR: $${granTotal}.00 MXN*\n--------------------------\n📍 *UBICACIÓN:* (Compartir aquí debajo)\n\n*PAGO POR TRANSFERENCIA:*\nBANCO: [TU BANCO]\nCLABE: [TU CLABE]\n\n*Confirmar comprobante para iniciar.*`;
+        window.open(`https://wa.me/5546741861?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+</script>
+</body>
+</html>
